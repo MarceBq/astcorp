@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Marquee } from "@/components/ui/Marquee";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { clients } from "@/data/clients";
+import { visibleClients } from "@/data/clients";
 
 /**
  * Carrusel de marcas que han colaborado con ASTCORP.
@@ -10,11 +10,12 @@ import { clients } from "@/data/clients";
  * Cinta continua en CSS: no depende de JavaScript, se pausa al pasar el
  * cursor y se puede desplazar a mano con movimiento reducido.
  *
- * Mientras `clients` solo contenga placeholders se muestran celdas neutras
- * con el nombre: no se exhibe ninguna marca de terceros sin autorización.
+ * Solo entran marcas con logo autorizado y cargado. Si no hay ninguna, la
+ * sección completa —encabezado incluido— no se renderiza: no se exhibe
+ * ninguna marca de terceros sin autorización, ni celdas de relleno.
  */
 export function ClientsCarousel() {
-  if (clients.length === 0) return null;
+  if (visibleClients.length === 0) return null;
 
   return (
     <section className="bg-white py-20 sm:py-24 lg:py-28">
@@ -30,7 +31,7 @@ export function ClientsCarousel() {
 
       <Marquee className="mt-14" speed="48s">
         <ul className="flex items-center">
-          {clients.map((client, index) => (
+          {visibleClients.map((client, index) => (
             <li key={`${client.name}-${index}`} className="mx-3">
               <div className="flex h-[84px] w-[188px] shrink-0 items-center justify-center rounded-card border border-line bg-white px-6 transition-colors duration-300 hover:border-brand-blue/30">
                 {client.logo ? (
@@ -42,6 +43,7 @@ export function ClientsCarousel() {
                     className="max-h-10 w-auto object-contain grayscale transition-all duration-500 hover:grayscale-0"
                   />
                 ) : (
+                  /* Solo alcanzable con `soloConImagen` en false. */
                   <span className="text-center text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-3">
                     {client.name}
                   </span>

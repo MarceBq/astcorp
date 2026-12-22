@@ -141,7 +141,10 @@ export function Hero() {
             tu marca.
           </h1>
 
-          <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(0.95rem,1.4vw,1.15rem)] font-medium tracking-[0.02em] text-white/85">
+          {/* Blanco pleno, no `white/85`: con la diapositiva de los cuadernos
+              —la más clara— el 85 % caía a 4.16:1 sobre los verdes del fondo,
+              por debajo del 4.5:1 que pide AA en texto de este tamaño. */}
+          <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(0.95rem,1.4vw,1.15rem)] font-medium tracking-[0.02em] text-white">
             <span>Impresión</span>
             <span className="text-brand-lime" aria-hidden="true">
               ·

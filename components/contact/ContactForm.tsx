@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { services } from "@/data/services";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -67,6 +68,14 @@ export function ContactForm() {
     try {
       const response = await fetch("/api/contacto", { method: "POST", body: data });
       if (!response.ok) throw new Error(`Respuesta ${response.status}`);
+
+      /* La conversión se registra solo cuando el servidor confirmó la
+         recepción: un lead contado sobre un envío fallido desvía la
+         optimización de la campaña hacia tráfico que no convierte. */
+      trackEvent("cotizacion_enviada", {
+        servicio: String(data.get("service") ?? "") || "sin_definir",
+      });
+
       setStatus("success");
       form.reset();
       setFileName(null);
@@ -189,22 +198,40 @@ export function ContactForm() {
           </Field>
         </div>
 
-        <div className="sm:col-span-2">
+        {/* `min-w-0` es necesario, no decorativo: el texto del adjunto va en
+            una sola línea con recorte por elipsis, y sin esto el tamaño mínimo
+            automático de la celda lo tomaba completo. La rejilla crecía a
+            445 px dentro de una pantalla de 375 y toda la página de contacto
+            se desplazaba en horizontal. */}
+        <div className="min-w-0 sm:col-span-2">
           <label
             htmlFor="file"
-            className="flex cursor-pointer items-center justify-between gap-4 rounded-[10px] border-2 border-dashed border-brand-blue bg-neutral-50 px-4 py-3.5 transition-colors hover:border-brand-blue-700 hover:bg-brand-blue-50"
+            className="flex cursor-pointer flex-col items-start gap-1 rounded-[10px] border-2 border-dashed border-brand-blue bg-neutral-50 px-4 py-3.5 transition-colors hover:border-brand-blue-700 hover:bg-brand-blue-50 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
-            <span className="flex min-w-0 items-center gap-2.5 text-[14px] text-ink-2">
+            <span className="flex w-full min-w-0 items-center gap-2.5 text-[14px] text-ink-2">
               <Paperclip
                 className="size-5 shrink-0 text-ink-3"
                 strokeWidth={2}
                 aria-hidden="true"
               />
+              {/* El nombre del archivo se recorta con elipsis, pero el texto de
+                  invitación no debe depender de eso: en móvil no cabe entero y
+                  quedaba en "Adjuntar archivo (o…". Se acorta por pantalla en
+                  lugar de recortarse. */}
               <span className="truncate">
-                {fileName ?? "Adjuntar archivo (opcional): arte, referencia o brief"}
+                {fileName ?? (
+                  <>
+                    <span className="sm:hidden">Adjuntar archivo (opcional)</span>
+                    <span className="hidden sm:inline">
+                      Adjuntar archivo (opcional): arte, referencia o brief
+                    </span>
+                  </>
+                )}
               </span>
             </span>
-            <span className="shrink-0 text-[12.5px] text-ink-3">Máx. 8 MB</span>
+            <span className="shrink-0 pl-[30px] text-[12.5px] text-ink-3 sm:pl-0">
+              Máx. 8 MB
+            </span>
           </label>
           <input
             type="file"

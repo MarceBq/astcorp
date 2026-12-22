@@ -1,3 +1,4 @@
+import { siteConfig } from "./config";
 import type { Client } from "./types";
 
 /**
@@ -29,3 +30,15 @@ export const clients: Client[] = [
   { name: "Cliente 09", logo: null, isPlaceholder: true },
   { name: "Cliente 10", logo: null, isPlaceholder: true },
 ];
+
+/**
+ * Marcas que el sitio puede mostrar realmente.
+ *
+ * Con `soloConImagen` activo quedan fuera las que no tienen logo cargado, que
+ * hoy son todas: el carrusel entero desaparece del home en lugar de exhibir
+ * diez celdas con nombres inventados. Al cargar el primer logo autorizado la
+ * sección vuelve sola.
+ */
+export const visibleClients: Client[] = siteConfig.soloConImagen
+  ? clients.filter((c) => c.logo)
+  : clients;
