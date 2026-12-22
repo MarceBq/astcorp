@@ -51,11 +51,15 @@ export default function AboutPage() {
       <Section tone="plain" size="md" width="wide">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
+            {/* Fotografía propia de ASTCORP, la misma serie del home. Antes
+                había aquí un placeholder sin imagen; se reemplazó por material
+                real para no publicar un recuadro vacío. El pie describe lo que
+                se ve —un kit producido— y no afirma nada sobre el equipo o la
+                planta, de lo que no tenemos fotos. */}
             <FramedImage
-              src={null}
-              alt="Equipo y producción de ASTCORP"
-              label="Producción ASTCORP"
-              mediaClassName="aspect-[4/5]"
+              src="/images/hero/03-kit-azul-movil.webp"
+              alt="Kit corporativo producido por ASTCORP: botella, tote bag, polo, taza y cuaderno"
+              mediaClassName="aspect-[3/4]"
               sizes="(max-width: 1024px) 100vw, 40vw"
             />
           </Reveal>

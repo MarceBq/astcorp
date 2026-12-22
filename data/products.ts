@@ -1,3 +1,4 @@
+import { siteConfig } from "./config";
 import type { Product, ServiceSlug } from "./types";
 
 /**
@@ -881,18 +882,23 @@ export const products: Product[] = [
 
 /* ----------------------------- Selectores ------------------------------ */
 
+/**
+ * Catálogo tal como lo ve el visitante.
+ *
+ * Con `soloConImagen` activo se excluyen los productos sin fotografía: la
+ * interfaz nunca recibe un registro que la obligue a dibujar un placeholder.
+ * El array `products` de arriba se mantiene completo para no perder las
+ * fichas ya redactadas.
+ */
+export const visibleProducts: Product[] = siteConfig.soloConImagen
+  ? products.filter((p) => p.images.length > 0)
+  : products;
+
 export function productsByService(service: ServiceSlug): Product[] {
-  return products.filter((p) => p.service === service);
+  return visibleProducts.filter((p) => p.service === service);
 }
 
 export function featuredProducts(limit?: number): Product[] {
-  const list = products.filter((p) => p.featured);
+  const list = visibleProducts.filter((p) => p.featured);
   return typeof limit === "number" ? list.slice(0, limit) : list;
-}
-
-export function countByService(service: ServiceSlug): number {
-  return products.reduce(
-    (total, p) => (p.service === service ? total + 1 : total),
-    0,
-  );
 }

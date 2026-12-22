@@ -3,6 +3,7 @@ import { Inter, Archivo } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { Analytics } from "@/components/analytics/Analytics";
 import { company } from "@/data/company";
 
 const inter = Inter({
@@ -83,6 +84,14 @@ const organizationSchema = {
     addressRegion: company.address.city,
     addressCountry: "PE",
   },
+  /**
+   * Perfiles oficiales. `sameAs` es lo que permite a los buscadores asociar
+   * la web con las cuentas de TikTok e Instagram como una misma entidad. Se
+   * omite mientras no haya ninguna cargada en data/company.ts.
+   */
+  ...(Object.values(company.social).some(Boolean)
+    ? { sameAs: Object.values(company.social).filter(Boolean) }
+    : {}),
   contactPoint: company.phones.map((phone) => ({
     "@type": "ContactPoint",
     telephone: phone.tel,
@@ -122,6 +131,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
+
+        <Analytics />
       </body>
     </html>
   );

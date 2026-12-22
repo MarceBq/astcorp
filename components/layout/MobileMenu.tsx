@@ -8,7 +8,6 @@ import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { mainNav } from "@/data/navigation";
 import { company } from "@/data/company";
-import { cn } from "@/lib/utils";
 
 export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -126,7 +125,9 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             </ul>
           </nav>
 
-          <div className={cn("shrink-0 space-y-4 border-t border-line bg-neutral-50 px-5 py-5")}>
+          {/* El relleno inferior respeta el área segura: en iPhone el teléfono
+              quedaba a 20 px del borde, justo debajo de la barra de inicio. */}
+          <div className="shrink-0 space-y-4 border-t border-line bg-neutral-50 px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <Button href="/contacto" size="lg" className="w-full font-semibold" onClick={onClose}>
               Solicitar cotización
             </Button>

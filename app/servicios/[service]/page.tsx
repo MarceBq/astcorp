@@ -100,6 +100,14 @@ export default async function ServicePage({ params }: Params) {
               </span>
             </Link>
           ))}
+
+          {/* La rejilla pinta sus separaciones con el fondo del contenedor, así
+              que una fila incompleta deja un rectángulo gris a la vista. Con
+              cinco servicios restantes sobra una celda: se rellena en blanco.
+              Oculta en móvil, donde la rejilla es de una sola columna. */}
+          {Array.from({ length: (3 - (others.length % 3)) % 3 }).map((_, i) => (
+            <div key={`relleno-${i}`} className="hidden bg-white sm:block" aria-hidden="true" />
+          ))}
         </div>
       </Section>
 
